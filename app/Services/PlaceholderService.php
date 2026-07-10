@@ -81,6 +81,7 @@ class PlaceholderService
                 'repeatable' => $data['repeatable'] ?? false,
                 'repeat_group' => $data['repeat_group'] ?? null,
                 'cascade_parent' => $data['cascade_parent'] ?? null,
+                'readonly' => $data['readonly'] ?? false,
                 'default_value' => $data['default_value'] ?? null,
                 'sort_order' => $this->repository->nextSortOrder($version->id),
             ]);
@@ -110,6 +111,7 @@ class PlaceholderService
                 'repeatable' => $data['repeatable'] ?? false,
                 'repeat_group' => $data['repeat_group'] ?? null,
                 'cascade_parent' => $data['cascade_parent'] ?? null,
+                'readonly' => $data['readonly'] ?? false,
                 'default_value' => $data['default_value'] ?? null,
             ]);
 

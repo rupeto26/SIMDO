@@ -58,6 +58,13 @@
     <label class="form-check-label" for="repeatable-{{ $item?->id ?? 'new' }}">Repeatable (data berulang)</label>
 </div>
 
+<div class="form-check mb-2">
+    <input type="hidden" name="readonly" value="0">
+    <input type="checkbox" class="form-check-input" name="readonly" value="1" id="readonly-{{ $item?->id ?? 'new' }}" {{ old('readonly', $item?->readonly) ? 'checked' : '' }}>
+    <label class="form-check-label" for="readonly-{{ $item?->id ?? 'new' }}">Hanya tampilan (read-only)</label>
+    <div class="form-text">Nilai tetap terisi &amp; ikut dikirim, tapi operator tidak bisa mengetik manual -- cocok untuk field yang diisi otomatis dari field lookup lain (mis. NIP/Jabatan yang mengikuti pilihan Nama Pegawai).</div>
+</div>
+
 <div class="mb-3">
     <label class="form-label">Grup Repeat (opsional)</label>
     <input type="text" name="repeat_group" class="form-control" value="{{ old('repeat_group', $item?->repeat_group) }}" placeholder="pegawai">

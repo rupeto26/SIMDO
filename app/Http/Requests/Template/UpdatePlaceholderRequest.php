@@ -28,6 +28,8 @@ class UpdatePlaceholderRequest extends FormRequest
             'required' => ['boolean'],
             'repeatable' => ['boolean'],
             'repeat_group' => ['nullable', 'string', 'max:255', 'regex:/^[a-z0-9_]+$/'],
+            'cascade_parent' => ['nullable', 'string', 'max:255'],
+            'readonly' => ['boolean'],
             'default_value' => ['nullable', 'string'],
             'formula' => ['nullable', 'string', 'max:255'],
         ];

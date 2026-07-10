@@ -11,13 +11,14 @@ class TemplatePlaceholder extends Model
 {
     protected $fillable = [
         'template_version_id', 'nama', 'label', 'deskripsi', 'tipe', 'datasource',
-        'required', 'repeatable', 'repeat_group', 'cascade_parent', 'default_value', 'validation_rule', 'condition', 'sort_order',
+        'required', 'repeatable', 'repeat_group', 'cascade_parent', 'readonly', 'default_value', 'validation_rule', 'condition', 'sort_order',
     ];
 
     protected $casts = [
         'tipe' => PlaceholderType::class,
         'required' => 'boolean',
         'repeatable' => 'boolean',
+        'readonly' => 'boolean',
         'validation_rule' => 'array',
         'condition' => 'array',
     ];
