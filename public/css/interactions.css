@@ -1,0 +1,133 @@
+/* SIMDO micro-interactions & animation layer.
+   Vanilla CSS/JS only, no build step -- consistent with the CDN-based
+   Bootstrap 5 setup already used in layouts/app.blade.php. */
+
+/* ---- Page content entrance ----
+   Pure CSS keyframe animation (not a JS-toggled transition) so it can never
+   get stuck at opacity:0 -- requestAnimationFrame is throttled/skipped by
+   browsers for hidden/background tabs, which would leave a transition-based
+   approach waiting forever for its class toggle. */
+#main-content {
+    animation: simdo-content-in .35s ease;
+}
+
+@keyframes simdo-content-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---- Buttons & links ---- */
+.btn {
+    transition: transform .12s ease, box-shadow .12s ease, background-color .15s ease, border-color .15s ease;
+}
+
+.btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+}
+
+.btn:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.btn.is-loading {
+    pointer-events: none;
+    opacity: .8;
+}
+
+.btn.is-loading .btn-spinner {
+    display: inline-block;
+}
+
+.btn-spinner {
+    display: none;
+    width: .85em;
+    height: .85em;
+    border: .15em solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    margin-right: .4em;
+    vertical-align: -.15em;
+    animation: simdo-spin .6s linear infinite;
+}
+
+@keyframes simdo-spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ---- Sidebar / nav ---- */
+.sidebar .nav-link,
+#mobile-sidebar .nav-link {
+    transition: background-color .15s ease, color .15s ease, padding-left .15s ease;
+}
+
+.sidebar .nav-link:hover,
+#mobile-sidebar .nav-link:hover {
+    padding-left: .25rem;
+}
+
+/* ---- Cards ---- */
+.card {
+    transition: box-shadow .2s ease, transform .2s ease;
+}
+
+/* ---- Tables ---- */
+.table-hover tbody tr {
+    transition: background-color .12s ease;
+}
+
+/* ---- Cascade / lookup dropdowns ---- */
+select[data-cascade-parent] {
+    transition: opacity .15s ease;
+}
+
+select[data-cascade-parent].is-loading {
+    opacity: .55;
+}
+
+select[data-cascade-parent].is-populated {
+    animation: simdo-fade-in .25s ease;
+}
+
+@keyframes simdo-fade-in {
+    from { opacity: .3; }
+    to { opacity: 1; }
+}
+
+/* ---- Toasts ---- */
+#toast-stack {
+    z-index: 1080;
+}
+
+#toast-stack .toast {
+    box-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .15);
+}
+
+/* ---- Repeat-group row add/remove ---- */
+[data-row] {
+    transition: opacity .2s ease, transform .2s ease;
+}
+
+[data-row].is-removing {
+    opacity: 0;
+    transform: translateX(8px);
+}
+
+/* ---- Respect reduced-motion preference ---- */
+@media (prefers-reduced-motion: reduce) {
+    #main-content,
+    .btn,
+    .card,
+    .sidebar .nav-link,
+    #mobile-sidebar .nav-link,
+    .table-hover tbody tr,
+    select[data-cascade-parent],
+    [data-row] {
+        transition: none !important;
+        animation: none !important;
+        transform: none !important;
+    }
+
+    #main-content {
+        opacity: 1;
+    }
+}
