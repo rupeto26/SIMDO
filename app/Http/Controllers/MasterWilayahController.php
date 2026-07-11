@@ -10,6 +10,7 @@ use App\Models\MasterKabupaten;
 use App\Models\MasterKecamatan;
 use App\Models\MasterProvinsi;
 use App\Services\MasterWilayahService;
+use App\Services\WilayahDocumentStatService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,8 +18,10 @@ use Illuminate\View\View;
 
 class MasterWilayahController extends Controller
 {
-    public function __construct(private readonly MasterWilayahService $service)
-    {
+    public function __construct(
+        private readonly MasterWilayahService $service,
+        private readonly WilayahDocumentStatService $statService,
+    ) {
     }
 
     public function index(Request $request): View
@@ -27,7 +30,20 @@ class MasterWilayahController extends Controller
             'provinsiList' => $this->service->listProvinsi($request->string('search')->toString() ?: null),
             'allProvinsi' => MasterProvinsi::orderBy('nama')->get(),
             'search' => $request->string('search')->toString(),
+            'topProvinsi' => $this->statService->topProvinsiByDocumentCount(),
         ]);
+    }
+
+    public function documentCount(Request $request): JsonResponse
+    {
+        $level = $request->string('level')->toString();
+        $nama = $request->string('nama')->toString();
+
+        if (! $level || ! $nama) {
+            return response()->json(['total' => 0]);
+        }
+
+        return response()->json(['total' => $this->statService->documentCountForWilayah($level, $nama)]);
     }
 
     public function storeProvinsi(StoreProvinsiRequest $request): RedirectResponse

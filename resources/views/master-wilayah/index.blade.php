@@ -71,8 +71,39 @@
                         <div id="wilayah-map" style="height: 420px; border-radius: .375rem;"></div>
                         <div id="wilayah-map-status" class="position-absolute top-0 start-0 m-2 badge text-bg-light border d-none"></div>
                     </div>
+
+                    <div id="wilayah-document-count" class="alert alert-primary mt-3 d-none mb-0">
+                        <i class="bi bi-file-earmark-text"></i>
+                        <span data-wilayah-document-count-text></span>
+                    </div>
                 </div>
             </div>
+
+            @if ($topProvinsi->isNotEmpty())
+                <div class="card mt-3">
+                    <div class="card-header">Provinsi Terbanyak Berkas</div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Provinsi</th>
+                                        <th class="text-end">Jumlah Berkas</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($topProvinsi as $item)
+                                        <tr>
+                                            <td>{{ $item->nama }}</td>
+                                            <td class="text-end">{{ $item->total }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            @endif
         </div>
 
         {{-- Provinsi --}}
@@ -334,9 +365,46 @@
             // dropdown turunan dulu sebelum kita baca nilai terpilihnya.
             select.addEventListener('change', function () {
                 setTimeout(updateLocation, 250);
+                setTimeout(updateDocumentCount, 250);
             });
         });
     })();
+
+    // Jumlah berkas untuk wilayah yang sedang dipilih -- level TERDALAM yang
+    // sudah dipilih menentukan level pencarian (kalau Kelurahan dipilih,
+    // hitung berdasarkan Kelurahan; kalau baru Provinsi, hitung berdasarkan
+    // Provinsi), dicocokkan lewat WilayahDocumentStatService di backend.
+    function updateDocumentCount() {
+        var countEl = document.getElementById('wilayah-document-count');
+        var textEl = countEl.querySelector('[data-wilayah-document-count-text]');
+        if (!countEl || !textEl) return;
+
+        var levels = [
+            { select: bKelurahan, level: 'kelurahan' },
+            { select: bKecamatan, level: 'kecamatan' },
+            { select: bKabupaten, level: 'kabupaten' },
+            { select: bProvinsi, level: 'provinsi' },
+        ];
+        var selected = levels.find(function (l) { return l.select.value; });
+
+        if (!selected) {
+            countEl.classList.add('d-none');
+            return;
+        }
+
+        var nama = selected.select.selectedOptions[0].textContent;
+        var url = '/master-wilayah/document-count?level=' + selected.level + '&nama=' + encodeURIComponent(nama);
+
+        fetch(url)
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                textEl.textContent = data.total + ' dokumen dihasilkan untuk ' + nama;
+                countEl.classList.remove('d-none');
+            })
+            .catch(function () {
+                countEl.classList.add('d-none');
+            });
+    }
 
     // Tambah Kecamatan form
     cascade(

@@ -47,6 +47,7 @@ Route::middleware('auth')->group(function () {
         Route::get('master-wilayah/kabupaten-by-provinsi/{provinsi}', [MasterWilayahController::class, 'kabupatenByProvinsi'])->name('master-wilayah.kabupaten-by-provinsi');
         Route::get('master-wilayah/kecamatan-by-kabupaten/{kabupaten}', [MasterWilayahController::class, 'kecamatanByKabupaten'])->name('master-wilayah.kecamatan-by-kabupaten');
         Route::get('master-wilayah/kelurahan-by-kecamatan/{kecamatan}', [MasterWilayahController::class, 'kelurahanByKecamatan'])->name('master-wilayah.kelurahan-by-kecamatan');
+        Route::get('master-wilayah/document-count', [MasterWilayahController::class, 'documentCount'])->name('master-wilayah.document-count');
 
         Route::resource('templates', TemplateController::class)->only(['index', 'create', 'store', 'show', 'destroy']);
         Route::post('templates/{template}/restore', [TemplateController::class, 'restore'])->name('templates.restore');

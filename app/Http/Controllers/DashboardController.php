@@ -16,6 +16,7 @@ class DashboardController extends Controller
     {
         return view('dashboard.index', [
             'stats' => $this->service->statsFor($request->user()),
+            'topProvinsi' => $request->user()->isAdministrator() ? $this->service->topProvinsi() : collect(),
         ]);
     }
 }

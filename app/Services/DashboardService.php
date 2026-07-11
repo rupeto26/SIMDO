@@ -9,9 +9,14 @@ use App\Models\MasterPegawai;
 use App\Models\Template;
 use App\Models\User;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 
 class DashboardService
 {
+    public function __construct(private readonly WilayahDocumentStatService $wilayahStatService)
+    {
+    }
+
     /**
      * @return array<string, int>
      */
@@ -22,6 +27,14 @@ class DashboardService
         }
 
         return $this->operatorStats($user);
+    }
+
+    /**
+     * @return Collection<int, object{nama: string, total: int}>
+     */
+    public function topProvinsi(int $limit = 5): Collection
+    {
+        return $this->wilayahStatService->topProvinsiByDocumentCount($limit);
     }
 
     private function administratorStats(): array

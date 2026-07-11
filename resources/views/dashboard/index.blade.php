@@ -50,6 +50,29 @@
         @endif
     </div>
 
+    @if (auth()->user()->isAdministrator() && $topProvinsi->isNotEmpty())
+        <div class="row g-3 mt-1">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="bi bi-geo-alt"></i> Provinsi Terbanyak Berkas
+                    </div>
+                    <div class="card-body">
+                        <ol class="mb-0 ps-3">
+                            @foreach ($topProvinsi as $item)
+                                <li class="mb-1">
+                                    {{ $item->nama }}
+                                    <span class="badge text-bg-primary ms-1">{{ $item->total }} dokumen</span>
+                                </li>
+                            @endforeach
+                        </ol>
+                        <a href="{{ route('master-wilayah.index') }}" class="small">Lihat rincian di peta wilayah &raquo;</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+
     <div class="row g-3 mt-1">
         <div class="col-12">
             <div class="card">
