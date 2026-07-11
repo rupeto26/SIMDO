@@ -117,10 +117,10 @@
                                         @endif
                                     @else
                                         @if ($document->status->value === 'completed')
-                                            <a href="{{ route('history.download-docx', $document) }}" class="btn btn-sm btn-outline-primary">
+                                            <a href="{{ route('history.download-docx', $document) }}" class="btn btn-sm btn-outline-primary" download>
                                                 <i class="bi bi-file-earmark-word"></i> DOCX
                                             </a>
-                                            <a href="{{ route('history.download-pdf', $document) }}" class="btn btn-sm btn-outline-danger">
+                                            <a href="{{ route('history.download-pdf', $document) }}" class="btn btn-sm btn-outline-danger" download>
                                                 <i class="bi bi-file-earmark-pdf"></i> PDF
                                             </a>
                                         @endif

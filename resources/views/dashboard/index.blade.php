@@ -86,6 +86,7 @@
                         <a href="{{ route('master-kantah.index') }}" class="btn btn-outline-primary"><i class="bi bi-building"></i> Kelola Kantah</a>
                     @endif
                     <a href="{{ route('history.index') }}" class="btn btn-outline-primary"><i class="bi bi-clock-history"></i> Lihat Riwayat</a>
+                    <a href="{{ route('document-tools.index') }}" class="btn btn-outline-primary"><i class="bi bi-file-earmark-arrow-up"></i> Konversi Dokumen</a>
                 </div>
             </div>
         </div>

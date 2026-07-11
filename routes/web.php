@@ -3,6 +3,7 @@
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DocumentToolController;
 use App\Http\Controllers\GenerateController;
 use App\Http\Controllers\HistoryController;
 use App\Http\Controllers\MasterKantahController;
@@ -98,5 +99,9 @@ Route::middleware('auth')->group(function () {
         Route::get('history', [HistoryController::class, 'index'])->name('history.index');
         Route::get('history/{document}/docx', [HistoryController::class, 'downloadDocx'])->name('history.download-docx');
         Route::get('history/{document}/pdf', [HistoryController::class, 'downloadPdf'])->name('history.download-pdf');
+
+        Route::get('document-tools', [DocumentToolController::class, 'index'])->name('document-tools.index');
+        Route::get('document-tools/{tool}', [DocumentToolController::class, 'show'])->name('document-tools.show');
+        Route::post('document-tools/{tool}', [DocumentToolController::class, 'process'])->name('document-tools.process');
     });
 });

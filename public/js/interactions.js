@@ -170,9 +170,24 @@
         var bar = document.getElementById('page-loading-bar');
         if (!overlay || !bar) return;
 
+        var hideTimer = null;
+
         function show() {
             overlay.classList.add('is-active');
             bar.classList.add('is-active');
+
+            // Safety net: a link that looks like a normal navigation but
+            // actually triggers a file download (Content-Disposition:
+            // attachment) never unloads the current page, so the overlay
+            // would otherwise stay stuck forever. Auto-hide it if no real
+            // navigation happened within a few seconds -- normal page loads
+            // are gone (this whole document destroyed) long before this
+            // fires, so it never fights a real in-flight transition.
+            clearTimeout(hideTimer);
+            hideTimer = setTimeout(function () {
+                overlay.classList.remove('is-active');
+                bar.classList.remove('is-active');
+            }, 6000);
         }
 
         document.addEventListener('click', function (event) {

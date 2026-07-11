@@ -58,4 +58,9 @@
             <i class="bi bi-clock-history"></i> Riwayat
         </a>
     </li>
+    <li class="nav-item">
+        <a class="nav-link {{ request()->routeIs('document-tools.*') ? 'active' : '' }}" href="{{ route('document-tools.index') }}">
+            <i class="bi bi-file-earmark-arrow-up"></i> Konversi Dokumen
+        </a>
+    </li>
 </ul>
