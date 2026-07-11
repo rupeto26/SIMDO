@@ -46,6 +46,49 @@
         });
     }
 
+    /* ---- Custom confirmation modal (replaces native confirm()) ----
+       Any <form data-confirm="..."> is intercepted on submit and routed
+       through the shared #modal-confirm-action modal instead of the
+       browser-native confirm() dialog (no "site says" chrome, centered in
+       the viewport, styled like the rest of the app). Must be wired up
+       BEFORE initFormLoadingState()/initPageTransitionLoader() below --
+       stopImmediatePropagation() on the first (unconfirmed) submit keeps
+       those from reacting to a submission that's actually being blocked
+       pending confirmation; the real, confirmed re-submit reaches them
+       normally afterwards. */
+    function initConfirmModal() {
+        var modalEl = document.getElementById('modal-confirm-action');
+        if (!modalEl || !window.bootstrap) return;
+
+        var modal = new bootstrap.Modal(modalEl);
+        var titleEl = modalEl.querySelector('[data-confirm-title]');
+        var messageEl = modalEl.querySelector('[data-confirm-message]');
+        var confirmBtn = modalEl.querySelector('[data-confirm-btn]');
+        var pendingForm = null;
+
+        document.addEventListener('submit', function (event) {
+            var form = event.target;
+            if (!form.hasAttribute('data-confirm') || form.dataset.confirmed === 'true') return;
+
+            event.preventDefault();
+            event.stopImmediatePropagation();
+
+            pendingForm = form;
+            titleEl.textContent = form.getAttribute('data-confirm-title') || 'Konfirmasi Penghapusan';
+            messageEl.textContent = form.getAttribute('data-confirm');
+            confirmBtn.textContent = form.getAttribute('data-confirm-label') || 'Ya, Hapus';
+            modal.show();
+        });
+
+        confirmBtn.addEventListener('click', function () {
+            modal.hide();
+            if (!pendingForm) return;
+            pendingForm.dataset.confirmed = 'true';
+            pendingForm.requestSubmit();
+            pendingForm = null;
+        });
+    }
+
     /* ---- Submit-button loading state (per-form, works for the many
        small per-row forms used across master-data tables) ---- */
     function initFormLoadingState() {
@@ -99,9 +142,58 @@
         });
     }
 
+    /* ---- Page transition loader ----
+       This app does full server-rendered page loads (no SPA router), so the
+       only way to show "something is happening" between clicking a link and
+       the next page painting is to react to the click/submit itself, on the
+       page that's about to be replaced. The bar/overlay never need to be
+       hidden by this script -- the browser discards this whole document
+       (JS state included) the moment the next page arrives. */
+    function initPageTransitionLoader() {
+        var overlay = document.getElementById('page-loading-overlay');
+        var bar = document.getElementById('page-loading-bar');
+        if (!overlay || !bar) return;
+
+        function show() {
+            overlay.classList.add('is-active');
+            bar.classList.add('is-active');
+        }
+
+        document.addEventListener('click', function (event) {
+            var link = event.target.closest('a[href]');
+            if (!link) return;
+            if (link.target && link.target !== '' && link.target !== '_self') return;
+            if (link.hasAttribute('download')) return;
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+            var href = link.getAttribute('href');
+            if (!href || href.charAt(0) === '#' || href.indexOf('javascript:') === 0 || href.indexOf('mailto:') === 0) return;
+
+            var url = new URL(link.href, window.location.href);
+            if (url.origin !== window.location.origin) return;
+            if (url.href === window.location.href) return;
+
+            show();
+        });
+
+        document.addEventListener('submit', function (event) {
+            if (event.target.hasAttribute('data-no-page-loader')) return;
+            show();
+        });
+
+        // Restores a bfcache-restored page (browser back/forward) to a
+        // non-loading state, since its JS/DOM state was frozen mid-navigation.
+        window.addEventListener('pageshow', function () {
+            overlay.classList.remove('is-active');
+            bar.classList.remove('is-active');
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
         initFlashToasts();
+        initConfirmModal();
         initFormLoadingState();
         initCascadeFeedback();
+        initPageTransitionLoader();
     });
 })();
