@@ -1,59 +1,77 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SIMDO — Sistem Manajemen Dokumen
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+SIMDO adalah **Dynamic Document Engine** berbasis Laravel untuk menghasilkan dokumen dinas (Surat Tugas, Nota Dinas, dll.) secara otomatis dari template DOCX, tanpa perlu menulis kode baru setiap kali ada jenis surat baru. Administrator cukup mengunggah template Word, memetakan bagian mana yang bisa diisi operator, lalu operator tinggal mengisi form dan dokumen (DOCX + PDF) langsung jadi.
 
-## About Laravel
+## Konsep Utama
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Alih-alih membuat halaman/form khusus untuk setiap jenis surat, SIMDO membaca **placeholder** (`{{nama_field}}`) di dalam file DOCX dan secara otomatis membangun form pengisian, aturan validasi, dan proses generate dokumen — semuanya dari metadata yang disimpan di database, bukan kode yang di-hardcode per jenis surat.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Fitur Utama
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### 1. Master Data
+Data referensi yang dipakai berulang di berbagai template:
+- **Pegawai** — nama, NIP, jabatan, unit kerja
+- **Kanwil & Kantah** — struktur kantor wilayah dan kantor pertanahan
+- **Wilayah** — Provinsi, Kabupaten/Kota, Kecamatan, Kelurahan/Desa (data resmi seluruh Indonesia, dengan dropdown berjenjang/cascade)
 
-## Learning Laravel
+Semua modul mendukung pencarian, hapus (soft delete), dan pulihkan.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### 2. Template Studio
+Tempat Administrator mengelola template dokumen:
+- Unggah file `.docx` sebagai Draft, lalu **Publish** ketika siap dipakai
+- **Versioning** — setiap template bisa punya banyak versi (Draft → Published → Archived), tapi hanya satu versi yang aktif dipakai untuk generate
+- **Pemetaan placeholder** — setiap `{{placeholder}}` di DOCX dipetakan ke tipe field (Text, Textarea, Number, Date, Dropdown, Repeatable, Formula), sumber data (misalnya dropdown Pegawai atau Provinsi), status wajib/opsional, dan validasinya
+- **Dropdown berjenjang (cascade)** — misalnya Kabupaten mengikuti Provinsi, Kecamatan mengikuti Kabupaten, dst., termasuk auto-select kalau relasinya 1-ke-1 (pilih Provinsi, Kanwil langsung terisi otomatis)
+- **Grup berulang (repeatable)** — untuk data yang jumlahnya tidak tetap, misalnya daftar pegawai penerima tugas
+- Dua jalur terpisah: **Dynamis Template** (template bebas) dan **Static Template** (format baku/terkunci, hanya bagian tertentu yang bisa diisi operator)
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 3. Formula Engine
+Beberapa isian dihitung otomatis, bukan diketik manual, lewat fungsi bawaan:
+`DATEDIFF`, `TERBILANG`, `CONCAT`, `TODAY`, `LOOKUP`, `IF`, `INDOTANGGAL`, `LAMAHARI`, `FORMATNIP`.
+Contoh: tanggal surat otomatis diformat ke format tanggal Indonesia, atau NIP otomatis diberi spasi sesuai format baku 18 digit.
 
-## Laravel Sponsors
+### 4. Generate Dokumen
+Operator memilih template yang sudah Published, mengisi form yang terbentuk otomatis dari placeholder, lalu sistem:
+1. Menghitung semua field formula
+2. Menyisipkan nilai ke DOCX (termasuk mengklon baris untuk grup berulang) sambil mempertahankan format asli template
+3. Mengonversi hasilnya ke PDF
+4. Menyimpan dokumen ke Riwayat
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### 5. Riwayat
+Daftar seluruh dokumen yang pernah digenerate — bisa dicari, diunduh (DOCX/PDF), dihapus (soft delete, bisa dipulihkan), atau hapus permanen khusus dari menu Lihat Terhapus (dengan proteksi: dokumen yang masih aktif tidak bisa dihapus permanen).
 
-### Premium Partners
+### 6. Hak Akses
+- **Administrator** — akses penuh: Master Data, Template Studio, Riwayat semua orang
+- **Operator** — hanya bisa Generate Dokumen dan melihat riwayat dokumen miliknya sendiri
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Setiap aksi penting (upload, publish, generate, hapus data) tercatat di **audit log**.
 
-## Contributing
+## Teknologi
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+| Bagian | Teknologi |
+|---|---|
+| Backend | Laravel 12 (PHP 8.2+) |
+| Database | MySQL |
+| Frontend | Blade + Bootstrap 5 (Vanilla JavaScript, tanpa framework JS tambahan) |
+| Generate DOCX | PHPWord |
+| Generate PDF | DomPDF |
 
-## Code of Conduct
+## Arsitektur
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Mengikuti pola **Controller → Service → Repository → Model**:
+- **Controller** menangani request/response saja, tidak ada query langsung
+- **Service** menyimpan logika bisnis (validasi template, evaluasi formula, proses generate, dll.)
+- **Repository** menangani akses data ke database
+- **FormRequest** untuk validasi input di setiap aksi create/update
 
-## Security Vulnerabilities
+## Menjalankan Proyek
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan migrate --seed
+php artisan serve
+```
 
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Login default (dari seeder) tersedia untuk role Administrator dan Operator — lihat `database/seeders/UserSeeder.php` untuk kredensialnya.

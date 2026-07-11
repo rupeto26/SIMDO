@@ -8,11 +8,11 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="{{ asset('css/interactions.css') }}">
     <style>
-        .sidebar { min-height: 100vh; width: 240px; }
+        .sidebar { min-height: 100vh; width: 240px; flex-shrink: 0; }
         .sidebar .nav-link, #mobile-sidebar .nav-link { color: rgba(255,255,255,.75); }
         .sidebar .nav-link.active, #mobile-sidebar .nav-link.active { color: #fff; background-color: rgba(255,255,255,.1); }
         .sidebar .nav-link:hover, #mobile-sidebar .nav-link:hover { color: #fff; }
-        main { min-height: calc(100vh - 56px); }
+        main { min-height: calc(100vh - 56px); min-width: 0; }
     </style>
     @stack('styles')
 </head>
