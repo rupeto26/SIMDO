@@ -81,10 +81,11 @@ class TemplateController extends Controller
         $withTrashed = $request->boolean('trashed');
 
         return view('templates.index', [
-            'templates' => $this->service->list($request->string('search')->toString() ?: null, $withTrashed, lockedFormat: true),
+            'templates' => $this->service->list($request->string('search')->toString() ?: null, $withTrashed, lockedFormat: true, perPage: $request->perPage()),
             'search' => $request->string('search')->toString(),
             'trashed' => $withTrashed,
             'v2' => true,
+            'perPage' => $request->perPage(),
         ]);
     }
 

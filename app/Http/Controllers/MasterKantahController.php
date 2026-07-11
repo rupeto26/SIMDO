@@ -22,9 +22,10 @@ class MasterKantahController extends Controller
         $withTrashed = $request->boolean('trashed');
 
         return view('master-kantah.index', [
-            'kantah' => $this->service->list($request->string('search')->toString() ?: null, $withTrashed),
+            'kantah' => $this->service->list($request->string('search')->toString() ?: null, $withTrashed, $request->perPage()),
             'search' => $request->string('search')->toString(),
             'trashed' => $withTrashed,
+            'perPage' => $request->perPage(),
         ]);
     }
 

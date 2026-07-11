@@ -21,9 +21,10 @@ class MasterPegawaiController extends Controller
         $withTrashed = $request->boolean('trashed');
 
         return view('master-pegawai.index', [
-            'pegawai' => $this->service->list($request->string('search')->toString() ?: null, $withTrashed),
+            'pegawai' => $this->service->list($request->string('search')->toString() ?: null, $withTrashed, $request->perPage()),
             'search' => $request->string('search')->toString(),
             'trashed' => $withTrashed,
+            'perPage' => $request->perPage(),
         ]);
     }
 

@@ -56,7 +56,7 @@
                                         <a href="{{ route('master-kantah.edit', $item) }}" class="btn btn-sm btn-outline-primary">
                                             <i class="bi bi-pencil"></i>
                                         </a>
-                                        <form method="POST" action="{{ route('master-kantah.destroy', $item) }}" class="d-inline" onsubmit="return confirm('Hapus kantah ini?')">
+                                        <form method="POST" action="{{ route('master-kantah.destroy', $item) }}" class="d-inline" data-confirm="Hapus kantah ini?">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-outline-danger">
@@ -75,7 +75,10 @@
                 </table>
             </div>
 
-            {{ $kantah->links() }}
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <x-per-page-selector :per-page="$perPage" />
+                {{ $kantah->links() }}
+            </div>
         </div>
     </div>
 @endsection

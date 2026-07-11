@@ -64,7 +64,7 @@
                                         <a href="{{ route('master-pegawai.edit', $item) }}" class="btn btn-sm btn-outline-primary">
                                             <i class="bi bi-pencil"></i>
                                         </a>
-                                        <form method="POST" action="{{ route('master-pegawai.destroy', $item) }}" class="d-inline" onsubmit="return confirm('Hapus pegawai ini?')">
+                                        <form method="POST" action="{{ route('master-pegawai.destroy', $item) }}" class="d-inline" data-confirm="Hapus pegawai ini?">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-outline-danger">
@@ -83,7 +83,10 @@
                 </table>
             </div>
 
-            {{ $pegawai->links() }}
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <x-per-page-selector :per-page="$perPage" />
+                {{ $pegawai->links() }}
+            </div>
         </div>
     </div>
 @endsection

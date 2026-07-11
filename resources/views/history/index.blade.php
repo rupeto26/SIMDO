@@ -41,7 +41,8 @@
                 method="POST"
                 action="{{ route($trashed ? 'history.bulk-force-destroy' : 'history.bulk-destroy') }}"
                 id="bulk-history-form"
-                onsubmit="return confirm('{{ $trashed ? 'Hapus permanen seluruh dokumen terpilih? Tindakan ini tidak dapat dibatalkan.' : 'Hapus seluruh riwayat dokumen terpilih? Dapat dipulihkan kembali dari menu Lihat Terhapus.' }}')"
+                data-confirm="{{ $trashed ? 'Hapus permanen seluruh dokumen terpilih? Tindakan ini tidak dapat dibatalkan.' : 'Hapus seluruh riwayat dokumen terpilih? Dapat dipulihkan kembali dari menu Lihat Terhapus.' }}"
+                data-confirm-label="{{ $trashed ? 'Ya, Hapus Permanen' : 'Ya, Hapus' }}"
             >
                 @csrf
             </form>
@@ -106,7 +107,7 @@
                                                     <i class="bi bi-arrow-counterclockwise"></i> Pulihkan
                                                 </button>
                                             </form>
-                                            <form method="POST" action="{{ route('history.force-destroy', $document->id) }}" class="d-inline" onsubmit="return confirm('Hapus permanen riwayat dokumen ini? Tindakan ini tidak dapat dibatalkan.')">
+                                            <form method="POST" action="{{ route('history.force-destroy', $document->id) }}" class="d-inline" data-confirm="Hapus permanen riwayat dokumen ini? Tindakan ini tidak dapat dibatalkan." data-confirm-label="Ya, Hapus Permanen">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn btn-sm btn-outline-danger">
@@ -124,7 +125,7 @@
                                             </a>
                                         @endif
                                         @if ($isAdmin)
-                                            <form method="POST" action="{{ route('history.destroy', $document) }}" class="d-inline" onsubmit="return confirm('Hapus riwayat dokumen ini? Dapat dipulihkan kembali dari menu Lihat Terhapus.')">
+                                            <form method="POST" action="{{ route('history.destroy', $document) }}" class="d-inline" data-confirm="Hapus riwayat dokumen ini? Dapat dipulihkan kembali dari menu Lihat Terhapus.">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn btn-sm btn-outline-danger">
@@ -144,7 +145,10 @@
                 </table>
             </div>
 
-            {{ $documents->links() }}
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <x-per-page-selector :per-page="$perPage" />
+                {{ $documents->links() }}
+            </div>
         </div>
     </div>
 @endsection

@@ -26,10 +26,12 @@ class HistoryController extends Controller
                 $request->string('search')->toString() ?: null,
                 $request->string('status')->toString() ?: null,
                 $withTrashed,
+                $request->perPage(),
             ),
             'search' => $request->string('search')->toString(),
             'status' => $request->string('status')->toString(),
             'trashed' => $withTrashed,
+            'perPage' => $request->perPage(),
         ]);
     }
 

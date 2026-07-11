@@ -82,7 +82,7 @@
                                         <a href="{{ route("{$routePrefix}.show", $item) }}" class="btn btn-sm btn-outline-primary">
                                             <i class="bi bi-eye"></i> Detail
                                         </a>
-                                        <form method="POST" action="{{ route("{$routePrefix}.destroy", $item) }}" class="d-inline" onsubmit="return confirm('Hapus template ini? Template dapat dipulihkan kembali dari menu Lihat Terhapus.')">
+                                        <form method="POST" action="{{ route("{$routePrefix}.destroy", $item) }}" class="d-inline" data-confirm="Hapus template ini? Template dapat dipulihkan kembali dari menu Lihat Terhapus.">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-outline-danger">
@@ -101,7 +101,10 @@
                 </table>
             </div>
 
-            {{ $templates->links() }}
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <x-per-page-selector :per-page="$perPage" />
+                {{ $templates->links() }}
+            </div>
         </div>
     </div>
 @endsection

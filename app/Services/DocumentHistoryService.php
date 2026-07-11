@@ -15,7 +15,7 @@ class DocumentHistoryService
     {
     }
 
-    public function list(User $user, ?string $search, ?string $status, bool $withTrashed = false): LengthAwarePaginator
+    public function list(User $user, ?string $search, ?string $status, bool $withTrashed = false, int $perPage = 10): LengthAwarePaginator
     {
         $query = $withTrashed ? GeneratedDocument::onlyTrashed() : GeneratedDocument::query();
 
@@ -37,7 +37,7 @@ class DocumentHistoryService
             $query->where('status', $status);
         }
 
-        return $query->paginate(15)->withQueryString();
+        return $query->paginate($perPage)->withQueryString();
     }
 
     public function canAccess(User $user, GeneratedDocument $document): bool

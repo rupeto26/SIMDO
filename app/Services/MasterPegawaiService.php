@@ -15,9 +15,9 @@ class MasterPegawaiService
     ) {
     }
 
-    public function list(?string $search, bool $withTrashed = false): LengthAwarePaginator
+    public function list(?string $search, bool $withTrashed = false, int $perPage = 10): LengthAwarePaginator
     {
-        return $this->repository->paginate($search, 15, $withTrashed);
+        return $this->repository->paginate($search, $perPage, $withTrashed);
     }
 
     public function create(array $data, Request $request): MasterPegawai

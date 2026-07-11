@@ -142,6 +142,22 @@
         });
     }
 
+    /* ---- Per-page selector (components/per-page-selector.blade.php) ----
+       Rewrites the current URL's per_page query param and drops "page"
+       (a stale page number almost never lines up with a different page
+       size), then navigates -- works on any listing page regardless of
+       which other query params (search, trashed, status...) it carries. */
+    function initPerPageSelector() {
+        document.querySelectorAll('[data-per-page-select]').forEach(function (select) {
+            select.addEventListener('change', function () {
+                var url = new URL(window.location.href);
+                url.searchParams.set('per_page', select.value);
+                url.searchParams.delete('page');
+                window.location.href = url.toString();
+            });
+        });
+    }
+
     /* ---- Page transition loader ----
        This app does full server-rendered page loads (no SPA router), so the
        only way to show "something is happening" between clicking a link and
@@ -194,6 +210,7 @@
         initConfirmModal();
         initFormLoadingState();
         initCascadeFeedback();
+        initPerPageSelector();
         initPageTransitionLoader();
     });
 })();

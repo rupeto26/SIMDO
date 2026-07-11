@@ -3,6 +3,13 @@
 @section('title', 'Master Wilayah')
 @section('page-title', 'Master Wilayah')
 
+@push('styles')
+    {{-- Leaflet only loaded on this page -- not pulled into the rest of the
+         app's page weight. Tiles come straight from OpenStreetMap to the
+         browser, so nothing is stored or processed on our server. --}}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+@endpush
+
 @section('content')
     <ul class="nav nav-tabs mb-3" role="tablist">
         <li class="nav-item">
@@ -58,6 +65,11 @@
                                 <option value="">- Pilih Kecamatan Dulu -</option>
                             </select>
                         </div>
+                    </div>
+
+                    <div class="position-relative mt-3">
+                        <div id="wilayah-map" style="height: 420px; border-radius: .375rem;"></div>
+                        <div id="wilayah-map-status" class="position-absolute top-0 start-0 m-2 badge text-bg-light border d-none"></div>
                     </div>
                 </div>
             </div>
@@ -207,6 +219,7 @@
 @endsection
 
 @push('scripts')
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 (function () {
     function populateSelect(select, items, placeholder) {
@@ -241,6 +254,89 @@
     cascade(bProvinsi, bKabupaten, '/master-wilayah/kabupaten-by-provinsi/__ID__', '- Pilih Kabupaten/Kota -');
     cascade(bKabupaten, bKecamatan, '/master-wilayah/kecamatan-by-kabupaten/__ID__', '- Pilih Kecamatan -');
     cascade(bKecamatan, bKelurahan, '/master-wilayah/kelurahan-by-kecamatan/__ID__', '- Pilih Kelurahan/Desa -');
+
+    // Peta Jelajahi Wilayah -- Leaflet + OpenStreetMap tiles (langsung dari
+    // browser ke OSM, tidak lewat server kita) dan koordinat dicari on-demand
+    // lewat Nominatim (OSM) hanya saat dropdown berubah -- tidak ada
+    // koordinat yang disimpan di database, tidak ada proses tambahan di
+    // backend.
+    (function initWilayahMap() {
+        var mapEl = document.getElementById('wilayah-map');
+        if (!mapEl || typeof L === 'undefined') return;
+
+        var statusEl = document.getElementById('wilayah-map-status');
+        var map = L.map(mapEl, { scrollWheelZoom: false }).setView([-2.5, 118], 5);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+            maxZoom: 18,
+        }).addTo(map);
+
+        var marker = null;
+        var requestSeq = 0;
+        var lastQuery = null;
+
+        function setStatus(text) {
+            if (!text) {
+                statusEl.classList.add('d-none');
+                return;
+            }
+            statusEl.textContent = text;
+            statusEl.classList.remove('d-none');
+        }
+
+        function selectedLabel(select) {
+            return select.value && select.selectedOptions[0] ? select.selectedOptions[0].textContent : null;
+        }
+
+        function updateLocation() {
+            var parts = [selectedLabel(bKelurahan), selectedLabel(bKecamatan), selectedLabel(bKabupaten), selectedLabel(bProvinsi)]
+                .filter(Boolean);
+
+            if (parts.length === 0) {
+                setStatus(null);
+                return;
+            }
+
+            var query = parts.join(', ') + ', Indonesia';
+            if (query === lastQuery) return;
+            lastQuery = query;
+
+            var zoomByDepth = [7, 9, 11, 13];
+            var zoom = zoomByDepth[parts.length - 1] || 13;
+            var thisRequest = ++requestSeq;
+
+            setStatus('Mencari lokasi...');
+
+            fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=id&q=' + encodeURIComponent(query))
+                .then(function (r) { return r.json(); })
+                .then(function (results) {
+                    if (thisRequest !== requestSeq) return; // dropdown lain sudah dipilih, hasil ini sudah usang
+                    if (!results.length) {
+                        setStatus('Lokasi tidak ditemukan di peta.');
+                        return;
+                    }
+                    setStatus(null);
+                    var lat = parseFloat(results[0].lat);
+                    var lon = parseFloat(results[0].lon);
+                    map.setView([lat, lon], zoom);
+                    if (marker) map.removeLayer(marker);
+                    marker = L.marker([lat, lon]).addTo(map).bindPopup(parts[0]).openPopup();
+                })
+                .catch(function () {
+                    if (thisRequest !== requestSeq) return;
+                    setStatus('Gagal memuat lokasi (periksa koneksi internet).');
+                });
+        }
+
+        [bProvinsi, bKabupaten, bKecamatan, bKelurahan].forEach(function (select) {
+            // setTimeout kecil supaya cascade() di atas sempat mereset
+            // dropdown turunan dulu sebelum kita baca nilai terpilihnya.
+            select.addEventListener('change', function () {
+                setTimeout(updateLocation, 250);
+            });
+        });
+    })();
 
     // Tambah Kecamatan form
     cascade(

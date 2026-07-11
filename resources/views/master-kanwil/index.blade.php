@@ -56,7 +56,7 @@
                                         <a href="{{ route('master-kanwil.edit', $item) }}" class="btn btn-sm btn-outline-primary">
                                             <i class="bi bi-pencil"></i>
                                         </a>
-                                        <form method="POST" action="{{ route('master-kanwil.destroy', $item) }}" class="d-inline" onsubmit="return confirm('Hapus kanwil ini?')">
+                                        <form method="POST" action="{{ route('master-kanwil.destroy', $item) }}" class="d-inline" data-confirm="Hapus kanwil ini?">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="btn btn-sm btn-outline-danger">
@@ -75,7 +75,10 @@
                 </table>
             </div>
 
-            {{ $kanwil->links() }}
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <x-per-page-selector :per-page="$perPage" />
+                {{ $kanwil->links() }}
+            </div>
         </div>
     </div>
 @endsection

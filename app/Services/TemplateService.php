@@ -22,9 +22,9 @@ class TemplateService
     ) {
     }
 
-    public function list(?string $search, bool $withTrashed = false, ?bool $lockedFormat = null): LengthAwarePaginator
+    public function list(?string $search, bool $withTrashed = false, ?bool $lockedFormat = null, int $perPage = 10): LengthAwarePaginator
     {
-        return $this->templateRepository->paginate($search, 15, $withTrashed, $lockedFormat);
+        return $this->templateRepository->paginate($search, $perPage, $withTrashed, $lockedFormat);
     }
 
     public function delete(Template $template, Request $request): void

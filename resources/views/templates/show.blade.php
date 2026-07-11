@@ -11,7 +11,7 @@
     <a href="{{ route("{$routePrefix}.index") }}" class="btn btn-secondary">
         <i class="bi bi-arrow-left"></i> Kembali
     </a>
-    <form method="POST" action="{{ route("{$routePrefix}.destroy", $template) }}" class="d-inline" onsubmit="return confirm('Hapus template ini? Template dapat dipulihkan kembali dari menu Lihat Terhapus.')">
+    <form method="POST" action="{{ route("{$routePrefix}.destroy", $template) }}" class="d-inline" data-confirm="Hapus template ini? Template dapat dipulihkan kembali dari menu Lihat Terhapus.">
         @csrf
         @method('DELETE')
         <button type="submit" class="btn btn-danger">
@@ -102,7 +102,7 @@
                                             </button>
                                         </form>
                                     @elseif ($version->status_publish->value === 'published')
-                                        <form method="POST" action="{{ route("{$routePrefix}.versions.archive", [$template, $version]) }}" class="d-inline" onsubmit="return confirm('Arsipkan versi ini?')">
+                                        <form method="POST" action="{{ route("{$routePrefix}.versions.archive", [$template, $version]) }}" class="d-inline" data-confirm="Arsipkan versi ini?" data-confirm-title="Konfirmasi Arsip" data-confirm-label="Ya, Arsipkan">
                                             @csrf
                                             <button type="submit" class="btn btn-sm btn-outline-warning">
                                                 <i class="bi bi-archive"></i> Archive
@@ -187,7 +187,7 @@
                                             <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modal-edit-placeholder-{{ $placeholder->id }}">
                                                 <i class="bi bi-pencil"></i>
                                             </button>
-                                            <form method="POST" action="{{ route("{$routePrefix}.placeholders.destroy", [$template, $latestVersion, $placeholder]) }}" class="d-inline" onsubmit="return confirm('Hapus placeholder ini?')">
+                                            <form method="POST" action="{{ route("{$routePrefix}.placeholders.destroy", [$template, $latestVersion, $placeholder]) }}" class="d-inline" data-confirm="Hapus placeholder ini?">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn btn-sm btn-outline-danger">

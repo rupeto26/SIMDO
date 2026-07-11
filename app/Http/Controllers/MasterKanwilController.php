@@ -22,9 +22,10 @@ class MasterKanwilController extends Controller
         $withTrashed = $request->boolean('trashed');
 
         return view('master-kanwil.index', [
-            'kanwil' => $this->service->list($request->string('search')->toString() ?: null, $withTrashed),
+            'kanwil' => $this->service->list($request->string('search')->toString() ?: null, $withTrashed, $request->perPage()),
             'search' => $request->string('search')->toString(),
             'trashed' => $withTrashed,
+            'perPage' => $request->perPage(),
         ]);
     }
 
