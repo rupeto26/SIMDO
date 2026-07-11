@@ -23,7 +23,8 @@ class DynamicFormService
         'master_kabupaten' => 'provinsi_id',
         'master_kecamatan' => 'kabupaten_id',
         'master_kelurahan' => 'kecamatan_id',
-        'master_kantah' => 'kanwil_id',
+        'master_kanwil' => 'provinsi_id',
+        'master_kantah' => 'kabupaten_id',
     ];
 
     /**

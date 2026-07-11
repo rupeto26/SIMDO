@@ -18,16 +18,14 @@ class TemplateController extends Controller
     ) {
     }
 
+    /**
+     * Temporarily disabled (feature-flagged, not removed) -- only this entry
+     * point is swapped; create/store/show/destroy below are left intact so
+     * re-enabling later is a one-line revert, not a rebuild.
+     */
     public function index(Request $request): View
     {
-        $withTrashed = $request->boolean('trashed');
-
-        return view('templates.index', [
-            'templates' => $this->service->list($request->string('search')->toString() ?: null, $withTrashed, lockedFormat: false),
-            'search' => $request->string('search')->toString(),
-            'trashed' => $withTrashed,
-            'v2' => false,
-        ]);
+        return view('templates.under-development');
     }
 
     public function create(): View
