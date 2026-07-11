@@ -35,12 +35,12 @@
         </li>
         <li class="nav-item">
             <a class="nav-link {{ request()->routeIs('templates.*') ? 'active' : '' }}" href="{{ route('templates.index') }}">
-                <i class="bi bi-file-earmark-text"></i> Template
+                <i class="bi bi-file-earmark-text"></i> Dynamis Template
             </a>
         </li>
         <li class="nav-item">
             <a class="nav-link {{ request()->routeIs('templates-v2.*') ? 'active' : '' }}" href="{{ route('templates-v2.index') }}">
-                <i class="bi bi-file-earmark-lock"></i> Template v2
+                <i class="bi bi-file-earmark-lock"></i> Static Template
             </a>
         </li>
     @endif

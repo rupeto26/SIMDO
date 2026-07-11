@@ -12,10 +12,15 @@ class MasterKantah extends Model
 
     protected $table = 'master_kantah';
 
-    protected $fillable = ['kanwil_id', 'kode', 'nama'];
+    protected $fillable = ['kanwil_id', 'kabupaten_id', 'kode', 'nama'];
 
     public function kanwil(): BelongsTo
     {
         return $this->belongsTo(MasterKanwil::class, 'kanwil_id');
+    }
+
+    public function kabupaten(): BelongsTo
+    {
+        return $this->belongsTo(MasterKabupaten::class, 'kabupaten_id');
     }
 }

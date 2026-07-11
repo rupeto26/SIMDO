@@ -155,6 +155,16 @@
                         child.appendChild(opt);
                     });
                     child.disabled = false;
+
+                    // A parent with exactly one matching child (e.g. each
+                    // Provinsi has exactly one Kanwil) doesn't need the
+                    // operator to pick from a 1-option dropdown -- select it
+                    // automatically and cascade downstream (e.g. Kantah)
+                    // exactly as if the operator had chosen it themselves.
+                    if (options.length === 1) {
+                        child.value = options[0].value;
+                        child.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
                 });
         });
     });

@@ -7,6 +7,11 @@
             <div data-rows>
                 <div data-row class="row g-2 align-items-end mb-2 border-bottom pb-2">
                     @foreach ($members as $member)
+                        @php
+                            if ($member->nama === 'nomor_surat') {
+                                $member->required = false;
+                            }
+                        @endphp
                         <div class="col-md">
                             <label class="form-label small">
                                 {{ $member->label }}

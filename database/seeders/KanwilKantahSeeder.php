@@ -39,7 +39,7 @@ class KanwilKantahSeeder extends Seeder
             MasterKabupaten::where('provinsi_id', $provinsi->id)->get()->each(
                 fn (MasterKabupaten $kabupaten) => MasterKantah::updateOrCreate(
                     ['kanwil_id' => $kanwil->id, 'kode' => 'KANTAH-'.$kabupaten->kode],
-                    ['nama' => 'Kantor Pertanahan '.$kabupaten->nama],
+                    ['kabupaten_id' => $kabupaten->id, 'nama' => 'Kantor Pertanahan '.$kabupaten->nama],
                 )
             );
         });

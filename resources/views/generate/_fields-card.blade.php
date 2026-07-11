@@ -13,6 +13,11 @@
     <div class="card-body">
         <div class="row g-3">
             @foreach ($fields as $placeholder)
+                @php
+                    if ($placeholder->nama === 'nomor_surat') {
+                        $placeholder->required = false;
+                    }
+                @endphp
                 <div class="{{ $colClass($placeholder) }}">
                     <label class="form-label">
                         {{ $placeholder->label }}
